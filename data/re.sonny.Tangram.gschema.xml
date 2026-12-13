@@ -39,7 +39,7 @@
 
     <key name="tabs-sidebar" type="b">
       <default>false</default>
-      <summary>Show the Tabs sidebar</summary>
+      <summary>Show the Tabs Sidebar</summary>
       <description>Whether the tabs sidebar should be shown</description>
     </key>
 

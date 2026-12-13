@@ -92,12 +92,16 @@ Adw.ToolbarView view_tabs {
       Box {
         Box sidebar {
           visible: false;
+          vexpand: true;
+
           Gtk.ScrolledWindow {
             width-request: 200;
             hscrollbar-policy: never;
+            vexpand: true;
 
             Gtk.ListBox list_box {
               selection-mode: browse;
+              styles ["navigation-sidebar"]
             }
           }
 
