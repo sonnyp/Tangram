@@ -4,6 +4,7 @@ import Gdk from "gi://Gdk";
 import GObject from "gi://GObject";
 import Adw from "gi://Adw";
 import Gio from "gi://Gio";
+import Pango from "gi://Pango";
 
 export function ViewTabs({
   application,
@@ -88,6 +89,8 @@ export function ViewTabs({
     null,
   );
 
+  setupTabsSidebar({ builder, settings, breakpoint });
+
   function setupHeaderbar(is_handheld) {
     view_tabs.reveal_bottom_bars = is_handheld;
     view_tabs.reveal_top_bars = !is_handheld;
@@ -149,4 +152,91 @@ export function ViewTabs({
   });
 
   return { tabs };
+}
+
+function setupTabsSidebar({ builder, settings, breakpoint }) {
+  const list_box = builder.get_object("list_box");
+  const tab_view = builder.get_object("tab_view");
+  const sidebar = builder.get_object("sidebar");
+  let is_handheld = false;
+
+  function updateVisibility() {
+    sidebar.visible =
+      settings.get_boolean("tabs-sidebar") &&
+      tab_view.n_pages > 1 &&
+      !is_handheld;
+  }
+
+  settings.connect("changed::tabs-sidebar", updateVisibility);
+  tab_view.connect("notify::n-pages", updateVisibility);
+  breakpoint.connect("apply", () => {
+    is_handheld = true;
+    updateVisibility();
+  });
+  breakpoint.connect("unapply", () => {
+    is_handheld = false;
+    updateVisibility();
+  });
+  updateVisibility();
+
+  // Create a binding between the Gtk.ListBox and the Adw.TabView.
+  list_box.bind_model(tab_view.pages, (tab_page) => {
+    return buildTabRow(tab_page);
+  });
+
+  list_box.connect("row-selected", (_self, row) => {
+    if (!row || row.tab_page === tab_view.selected_page) return;
+    tab_view.set_selected_page(row.tab_page);
+  });
+
+  function updateSelectedRow() {
+    const row = tab_view.selected_page?.list_box_row ?? null;
+    if (list_box.get_selected_row() !== row) list_box.select_row(row);
+  }
+
+  tab_view.connect("notify::selected-page", updateSelectedRow);
+  tab_view.pages.connect("items-changed", updateSelectedRow);
+  updateSelectedRow();
+}
+
+function buildTabRow(tab_page) {
+  const list_box_row = new Gtk.ListBoxRow({
+    selectable: true,
+    height_request: 40,
+  });
+  list_box_row.tab_page = tab_page;
+
+  const box = new Gtk.Box({ spacing: 6 });
+  const image = new Gtk.Image();
+  const label = new Gtk.Label({
+    halign: Gtk.Align.START,
+    hexpand: true,
+    ellipsize: Pango.EllipsizeMode.END,
+  });
+  box.append(image);
+  box.append(label);
+  list_box_row.set_child(box);
+
+  tab_page.list_box_row = list_box_row;
+
+  tab_page.bind_property(
+    "icon",
+    image,
+    "gicon",
+    GObject.BindingFlags.SYNC_CREATE,
+  );
+  tab_page.bind_property(
+    "title",
+    label,
+    "label",
+    GObject.BindingFlags.SYNC_CREATE,
+  );
+  tab_page.bind_property(
+    "title",
+    list_box_row,
+    "tooltip-text",
+    GObject.BindingFlags.SYNC_CREATE,
+  );
+
+  return list_box_row;
 }

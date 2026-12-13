@@ -37,6 +37,12 @@
       <description>Whether the tabs bar should be shown</description>
     </key>
 
+    <key name="tabs-sidebar" type="b">
+      <default>false</default>
+      <summary>Show the Tabs Sidebar</summary>
+      <description>Whether the tabs sidebar should be shown</description>
+    </key>
+
     <key name="instances" type="as">
       <default>[]</default>
       <summary>Instances</summary>

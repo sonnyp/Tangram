@@ -78,4 +78,7 @@ export default function Actions({
 
   const show_tabs_bar = settings.create_action("tabs-bar");
   application.add_action(show_tabs_bar);
+
+  const show_tabs_sidebar = settings.create_action("tabs-sidebar");
+  application.add_action(show_tabs_sidebar);
 }
